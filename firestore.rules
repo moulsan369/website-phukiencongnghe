@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // products và devices: công khai quyền đọc, khóa hoàn toàn quyền ghi từ client
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /devices/{deviceId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // orders: khách chỉ được phép tạo đơn mới, không được đọc/sửa/xóa; từ chối nếu chứa số thẻ hoặc token
+    match /orders/{orderId} {
+      allow create: if request.resource.data.keys().hasAll([
+                        'items', 'totalAmount', 'paymentMethod', 'status', 'createdAt'
+                      ])
+                    && !request.resource.data.keys().hasAny([
+                        'cardNumber', 'pan', 'cvv', 'token', 'paymentToken', 'tokenizationData'
+                      ]);
+      allow read, update, delete: if false;
+    }
+  }
+}
