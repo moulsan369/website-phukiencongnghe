@@ -1,268 +1,191 @@
-import { createOrder } from "./firebase.js";
-import { clearCart, saveOrderSession, getSimMode } from "./store.js";
-import { showToast, openApplePaySimulation } from "./layout.js";
+import { createOrderRecord } from "./firebase-config.js";
+import { clearCart } from "./storage.js";
+import { formatVND, showToast } from "./components.js";
 
 const GPAY_BASE_REQUEST = { apiVersion: 2, apiVersionMinor: 0 };
-const ALLOWED_CARD_NETWORKS = ["AMEX", "DISCOVER", "JCB", "MASTERCARD", "VISA"];
-const ALLOWED_AUTH_METHODS = ["PAN_ONLY", "CRYPTOGRAM_3DS"];
-
-const TOKENIZATION_SPEC = {
-  type: "PAYMENT_GATEWAY",
-  parameters: {
-    gateway: "example",
-    gatewayMerchantId: "exampleGatewayMerchantId"
-  }
-};
-
-const BASE_CARD_METHOD = {
+const GPAY_CARD_METHOD = {
   type: "CARD",
   parameters: {
-    allowedAuthMethods: ALLOWED_AUTH_METHODS,
-    allowedCardNetworks: ALLOWED_CARD_NETWORKS
-  }
-};
-
-const CARD_PAYMENT_METHOD = {
-  ...BASE_CARD_METHOD,
-  tokenizationSpecification: TOKENIZATION_SPEC
-};
-
-function waitForGooglePaySdk(timeoutMs = 3500) {
-  return new Promise((resolve) => {
-    if (window.google?.payments?.api) return resolve(true);
-    const start = Date.now();
-    const timer = setInterval(() => {
-      if (window.google?.payments?.api) {
-        clearInterval(timer);
-        resolve(true);
-      } else if (Date.now() - start > timeoutMs) {
-        clearInterval(timer);
-        resolve(false);
-      }
-    }, 150);
-  });
-}
-
-function redirectFailedOrder({ items, totalAmount, method, reason }) {
-  saveOrderSession({
-    ok: false,
-    orderId: "ERR-" + Date.now().toString().slice(-6),
-    paymentMethod: method,
-    status: "Thất bại",
-    errorReason: reason,
-    items,
-    totalAmount,
-    createdAtIso: new Date().toISOString()
-  });
-  window.location.href = "./result.html";
-}
-
-async function finalizeSuccessOrder({ items, totalAmount, method, shippingInfo, clearCartAfter }) {
-  // Chỉ lưu thông tin đơn và địa chỉ nhận hàng; tuyệt đối không lưu số thẻ hay token ví
-  const created = await createOrder({
-    items,
-    totalAmount,
-    paymentMethod: method,
-    status: "Đã xác nhận thanh toán (DEMO)",
-    shippingInfo
-  });
-  if (clearCartAfter) clearCart();
-  saveOrderSession({ ok: true, ...created });
-  window.location.href = "./result.html";
-}
-
-/**
- * Gắn cụm nút Google Pay (TEST) + Apple Pay (Mô phỏng) vào bất kỳ trang nào (Chi tiết SP, Giỏ hàng, Thanh toán)
- */
-export async function mountOneTapWallets(container, { getItems, clearCartAfter = false }) {
-  if (!container) return;
-
-  const simMode = getSimMode();
-  container.innerHTML = `
-    <div class="row g-2 align-items-center">
-      <div class="col-12 col-sm-6">
-        <div class="gpay-slot" id="gpay-btn-host"></div>
-      </div>
-      <div class="col-12 col-sm-6">
-        <button type="button" class="apple-pay-btn" id="apay-sim-trigger">
-          <i class="bi bi-apple fs-5"></i> Pay <span class="badge bg-light text-dark ms-1">Mô phỏng</span>
-        </button>
-      </div>
-    </div>
-    <div id="wallet-support-msg" class="small text-muted mt-2">
-      <i class="bi bi-lightning-charge-fill text-warning"></i>
-      Tự động lấy tên, SĐT và địa chỉ giao hàng từ ví — không cần gõ lại biểu mẫu.
-    </div>
-  `;
-
-  const gpayHost = container.querySelector("#gpay-btn-host");
-  const apayBtn = container.querySelector("#apay-sim-trigger");
-  const msgEl = container.querySelector("#wallet-support-msg");
-
-  // Trường hợp kiểm thử thiết bị/trình duyệt không hỗ trợ ví
-  if (simMode === "unsupported") {
-    gpayHost.innerHTML = `<button class="btn btn-secondary w-100" disabled>Google Pay (Thiết bị không hỗ trợ)</button>`;
-    apayBtn.disabled = true;
-    msgEl.innerHTML = `<span class="text-danger fw-semibold"><i class="bi bi-exclamation-octagon"></i> Thiết bị/trình duyệt hiện tại không hỗ trợ ví một chạm (Chế độ giả lập). Vui lòng dùng phương thức COD dự phòng.</span>`;
-    return;
-  }
-
-  // --- 1. Cấu hình Apple Pay Mô phỏng ---
-  apayBtn.addEventListener("click", () => {
-    const items = getItems();
-    if (!items.length) {
-      showToast("Chưa có sản phẩm nào để thanh toán.", "warning");
-      return;
+    allowedAuthMethods: ["PAN_ONLY", "CRYPTOGRAM_3DS"],
+    allowedCardNetworks: ["VISA", "MASTERCARD"]
+  },
+  tokenizationSpecification: {
+    type: "PAYMENT_GATEWAY",
+    parameters: {
+      gateway: "example",
+      gatewayMerchantId: "exampleGatewayMerchantId"
     }
-    const totalAmount = items.reduce((s, i) => s + i.price * i.qty, 0);
+  }
+};
 
-    openApplePaySimulation({
-      totalAmount,
-      onConfirm: async (walletShipping) => {
-        if (getSimMode() === "error") {
-          redirectFailedOrder({
-            items,
-            totalAmount,
-            method: "Apple Pay (Mô phỏng)",
-            reason: "Cổng thanh toán từ chối cryptogram giao dịch (Giả lập lỗi)."
-          });
-          return;
-        }
-        try {
-          await finalizeSuccessOrder({
-            items,
-            totalAmount,
-            method: "Apple Pay (Mô phỏng)",
-            shippingInfo: walletShipping,
-            clearCartAfter
-          });
-        } catch (err) {
-          redirectFailedOrder({
-            items,
-            totalAmount,
-            method: "Apple Pay (Mô phỏng)",
-            reason: "Không thể ghi đơn hàng lên Firestore: " + err.message
-          });
-        }
-      },
-      onCancel: () => {
-        showToast("Bạn đã hủy thanh toán Apple Pay (Mô phỏng). Sản phẩm vẫn được giữ nguyên.", "warning");
-      },
-      onFail: () => {
-        redirectFailedOrder({
-          items,
-          totalAmount,
-          method: "Apple Pay (Mô phỏng)",
-          reason: "Lỗi xác thực thẻ phát hành trong phiên mô phỏng Apple Pay."
-        });
-      }
-    });
-  });
+export function mountOneTapWallets({ containerId, getItemsFn, clearCartOnSuccess = true }) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  container.innerHTML = `
+    <div class="col-12 col-sm-6" id="${containerId}-gpay"></div>
+    <div class="col-12 col-sm-6">
+      <button type="button" class="btn-apple-pay-sim" id="${containerId}-apay">
+        <i class="bi bi-apple"></i> Pay · Apple Pay (Mô phỏng)
+      </button>
+    </div>
+    <div class="col-12 small text-muted" id="${containerId}-status"></div>
+  `;
+  setupGooglePayButton(`${containerId}-gpay`, `${containerId}-status`, getItemsFn, clearCartOnSuccess);
+  document.getElementById(`${containerId}-apay`).onclick = () =>
+    openApplePaySimulationModal(getItemsFn, clearCartOnSuccess);
+}
 
-  // --- 2. Cấu hình Google Pay API (Chế độ TEST) ---
-  const sdkLoaded = await waitForGooglePaySdk();
-  if (!sdkLoaded) {
-    gpayHost.innerHTML = `<button class="btn btn-outline-secondary w-100" disabled>Google Pay không khả dụng trên trình duyệt này</button>`;
+function setupGooglePayButton(targetId, statusId, getItemsFn, clearCartOnSuccess) {
+  const statusEl = document.getElementById(statusId);
+  if (!window.google || !window.google.payments?.api?.PaymentsClient) {
+    statusEl.textContent = "Thiết bị/trình duyệt chưa tải được thư viện Google Pay. Bạn có thể dùng Apple Pay mô phỏng hoặc COD.";
     return;
   }
+  const paymentsClient = new google.payments.api.PaymentsClient({ environment: "TEST" });
+  paymentsClient.isReadyToPay({ ...GPAY_BASE_REQUEST, allowedPaymentMethods: [GPAY_CARD_METHOD] })
+    .then(res => {
+      if (!res.result) {
+        statusEl.textContent = "Thiết bị hiện tại không hỗ trợ Google Pay. Vui lòng chọn COD dự phòng.";
+        return;
+      }
+      const btn = paymentsClient.createButton({
+        buttonColor: "default",
+        buttonType: "buy",
+        buttonSizeMode: "fill",
+        onClick: () => triggerGooglePaySheet(paymentsClient, getItemsFn, clearCartOnSuccess)
+      });
+      document.getElementById(targetId).appendChild(btn);
+    })
+    .catch(() => {
+      statusEl.textContent = "Không thể khởi tạo Google Pay trên trình duyệt này.";
+    });
+}
+
+async function triggerGooglePaySheet(paymentsClient, getItemsFn, clearCartOnSuccess) {
+  const items = getItemsFn();
+  if (!items.length) return showToast("Chưa có sản phẩm để thanh toán!", "warning");
+  const totalVND = items.reduce((s, i) => s + i.price * i.qty, 0);
+
+  const paymentDataRequest = {
+    ...GPAY_BASE_REQUEST,
+    allowedPaymentMethods: [GPAY_CARD_METHOD],
+    transactionInfo: {
+      totalPriceStatus: "FINAL",
+      totalPrice: String(totalVND),
+      currencyCode: "VND",
+      countryCode: "VN"
+    },
+    merchantInfo: { merchantName: "TechGear Pay (DEMO TEST)" },
+    emailRequired: true,
+    shippingAddressRequired: true,
+    shippingAddressParameters: {
+      allowedCountryCodes: ["VN", "US"],
+      phoneNumberRequired: true
+    }
+  };
 
   try {
-    const paymentsClient = new window.google.payments.api.PaymentsClient({
-      environment: "TEST"
+    const paymentData = await paymentsClient.loadPaymentData(paymentDataRequest);
+    const addr = paymentData.shippingAddress || {};
+    const orderId = await createOrderRecord({
+      items,
+      totalAmount: totalVND,
+      paymentMethod: "GOOGLE_PAY_TEST",
+      shippingInfo: {
+        fullName: addr.name || "Khách hàng Google Pay",
+        phone: addr.phoneNumber || "Lấy từ ví Google",
+        email: paymentData.email || "",
+        address: [addr.address1, addr.locality, addr.administrativeArea].filter(Boolean).join(", ")
+      },
+      status: "PAID_TEST"
     });
-
-    const readyRes = await paymentsClient.isReadyToPay({
-      ...GPAY_BASE_REQUEST,
-      allowedPaymentMethods: [BASE_CARD_METHOD]
-    });
-
-    if (!readyRes.result) {
-      gpayHost.innerHTML = `<button class="btn btn-outline-secondary w-100" disabled>Thiết bị không hỗ trợ Google Pay</button>`;
-      return;
-    }
-
-    const gpayButton = paymentsClient.createButton({
-      buttonColor: "default",
-      buttonType: "buy",
-      buttonSizeMode: "fill",
-      onClick: async () => {
-        const items = getItems();
-        if (!items.length) {
-          showToast("Giỏ hàng đang trống.", "warning");
-          return;
-        }
-        const totalAmount = items.reduce((s, i) => s + i.price * i.qty, 0);
-
-        const paymentDataRequest = {
-          ...GPAY_BASE_REQUEST,
-          allowedPaymentMethods: [CARD_PAYMENT_METHOD],
-          transactionInfo: {
-            totalPriceStatus: "FINAL",
-            totalPrice: String(Math.round(totalAmount)),
-            currencyCode: "VND",
-            countryCode: "VN"
-          },
-          merchantInfo: {
-            merchantName: "TechGear Phụ Kiện (TEST DEMO)"
-          },
-          emailRequired: true,
-          shippingAddressRequired: true,
-          shippingAddressParameters: {
-            phoneNumberRequired: true
-          }
-        };
-
-        try {
-          const paymentData = await paymentsClient.loadPaymentData(paymentDataRequest);
-
-          if (getSimMode() === "error") {
-            redirectFailedOrder({
-              items,
-              totalAmount,
-              method: "Google Pay (TEST)",
-              reason: "Giả lập lỗi kết nối tới cổng thanh toán sau khi nhận token TEST."
-            });
-            return;
-          }
-
-          // Lấy địa chỉ & liên hệ từ ví Google Pay để người dùng không phải gõ lại
-          const addr = paymentData.shippingAddress || {};
-          const shippingInfo = {
-            name: addr.name || "Khách Google Pay TEST",
-            phone: addr.phoneNumber || "0900000000",
-            email: paymentData.email || "gpay.test@example.com",
-            address: [addr.address1, addr.address2, addr.locality, addr.administrativeArea]
-              .filter(Boolean)
-              .join(", ") || "Địa chỉ từ ví Google Pay (TEST)"
-          };
-
-          // LƯU Ý BẢO MẬT: Bản demo không có backend nên hủy bỏ ngay đối tượng tokenizationData trên RAM,
-          // không lưu số thẻ hay token vào localStorage hoặc Firestore.
-          await finalizeSuccessOrder({
-            items,
-            totalAmount,
-            method: "Google Pay (TEST)",
-            shippingInfo,
-            clearCartAfter
-          });
-        } catch (err) {
-          if (err?.statusCode === "CANCELED") {
-            showToast("Bạn đã đóng/hủy cửa sổ Google Pay. Chưa phát sinh giao dịch.", "warning");
-          } else {
-            redirectFailedOrder({
-              items,
-              totalAmount,
-              method: "Google Pay (TEST)",
-              reason: err?.statusMessage || err?.message || "Lỗi xử lý Google Pay API."
-            });
-          }
-        }
-      }
-    });
-
-    gpayHost.innerHTML = "";
-    gpayHost.appendChild(gpayButton);
+    if (clearCartOnSuccess) clearCart();
+    window.location.href = `./result.html?status=success&orderId=${orderId}&method=GOOGLE_PAY_TEST`;
   } catch (err) {
-    gpayHost.innerHTML = `<button class="btn btn-outline-secondary w-100" disabled>Mở bằng localhost / HTTPS để dùng Google Pay</button>`;
+    if (err.statusCode === "CANCELED") {
+      showToast("Bạn đã hủy cửa sổ Google Pay. Đơn hàng chưa bị trừ tiền.", "secondary");
+    } else {
+      window.location.href = `./result.html?status=failed&method=GOOGLE_PAY_TEST&reason=GATEWAY_ERROR`;
+    }
   }
+}
+
+function openApplePaySimulationModal(getItemsFn, clearCartOnSuccess) {
+  const items = getItemsFn();
+  if (!items.length) return showToast("Giỏ hàng đang trống!", "warning");
+  const totalVND = items.reduce((s, i) => s + i.price * i.qty, 0);
+
+  let modalEl = document.getElementById("applePaySimModal");
+  if (!modalEl) {
+    document.body.insertAdjacentHTML("beforeend", `
+      <div class="modal fade" id="applePaySimModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header bg-dark text-white">
+              <h5 class="modal-title fw-bold"><i class="bi bi-apple me-1"></i>Pay — MÀN HÌNH MÔ PHỎNG</h5>
+              <span class="badge bg-warning text-dark ms-2">MÔ PHỎNG ĐỒ ÁN</span>
+            </div>
+            <div class="modal-body" id="apay-sim-body"></div>
+          </div>
+        </div>
+      </div>
+    `);
+    modalEl = document.getElementById("applePaySimModal");
+  }
+
+  const bsModal = new bootstrap.Modal(modalEl);
+  document.getElementById("apay-sim-body").innerHTML = `
+    <div class="alert alert-warning py-2 small">
+      <strong>Lưu ý:</strong> Đây là giao diện <strong>Apple Pay mô phỏng</strong> phục vụ đồ án, chỉ sử dụng dữ liệu giả lập và không phát sinh giao dịch thật.
+    </div>
+    <ul class="list-group list-group-flush small mb-3">
+      <li class="list-group-item d-flex justify-content-between">
+        <span class="text-muted">Thẻ thiết bị (DAN Token):</span>
+        <strong>Visa •••• 4829 (Secure Enclave)</strong>
+      </li>
+      <li class="list-group-item d-flex justify-content-between">
+        <span class="text-muted">Giao tới (Tự lấy từ ví):</span>
+        <strong class="text-end">Nguyễn Văn A · 0901234567<br>123 Lê Lợi, Q.1, TP.HCM</strong>
+      </li>
+      <li class="list-group-item d-flex justify-content-between fs-6">
+        <span>Tổng thanh toán:</span>
+        <strong class="text-danger">${formatVND(totalVND)}</strong>
+      </li>
+    </ul>
+    <div class="d-grid gap-2">
+      <button id="btn-apay-confirm" class="btn btn-dark"><i class="bi bi-person-bounding-box me-1"></i>Xác thực Face ID & Thanh toán (Mô phỏng)</button>
+      <div class="d-flex gap-2">
+        <button id="btn-apay-cancel" class="btn btn-outline-secondary btn-sm w-50">Giả lập Người dùng hủy</button>
+        <button id="btn-apay-error" class="btn btn-outline-danger btn-sm w-50">Giả lập Lỗi thanh toán</button>
+      </div>
+    </div>
+  `;
+  bsModal.show();
+
+  document.getElementById("btn-apay-confirm").onclick = async () => {
+    const orderId = await createOrderRecord({
+      items,
+      totalAmount: totalVND,
+      paymentMethod: "APPLE_PAY_SIMULATED",
+      shippingInfo: {
+        fullName: "Nguyễn Văn A (Dữ liệu ví mô phỏng)",
+        phone: "0901234567",
+        address: "123 Lê Lợi, Q.1, TP.HCM"
+      },
+      status: "PAID_SIMULATED"
+    });
+    if (clearCartOnSuccess) clearCart();
+    bsModal.hide();
+    window.location.href = `./result.html?status=success&orderId=${orderId}&method=APPLE_PAY_SIMULATED`;
+  };
+
+  document.getElementById("btn-apay-cancel").onclick = () => {
+    bsModal.hide();
+    showToast("Đã hủy phiên Apple Pay mô phỏng. Giỏ hàng vẫn được giữ nguyên.", "secondary");
+  };
+
+  document.getElementById("btn-apay-error").onclick = () => {
+    bsModal.hide();
+    window.location.href = `./result.html?status=failed&method=APPLE_PAY_SIMULATED&reason=TOKEN_AUTH_FAILED`;
+  };
 }

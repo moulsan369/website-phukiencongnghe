@@ -1,19 +1,215 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-bs-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TechGear — Phụ kiện công nghệ & Thanh toán một chạm</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+" crossorigin="anonymous">
+  <title>TechGear Pay — Phụ kiện công nghệ chính hãng & Thanh toán 1 chạm</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link href="./css/style.css" rel="stylesheet">
 </head>
-<body data-page="home">
-  <div id="app-navbar"></div>
-  <main class="container py-4" id="app-main"></main>
-  <div id="app-footer"></div>
+<body>
+  <header id="app-header"></header>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
-  <script type="module" src="./js/app.js"></script>
+  <main class="container my-4">
+    <!-- 1. Hero Banner Carousel kiểu Anker.vn -->
+    <section class="mb-5">
+      <div id="heroCarousel" class="carousel slide" data-bs-ride="carousel">
+        <div class="carousel-indicators">
+          <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active"></button>
+          <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1"></button>
+          <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2"></button>
+        </div>
+
+        <div class="carousel-inner rounded-4 shadow-sm">
+          <div class="carousel-item active">
+            <div class="hero-slide hero-slide-1">
+              <div class="row align-items-center w-100 g-4">
+                <div class="col-lg-7">
+                  <span class="hero-badge mb-3"><i class="bi bi-lightning-charge-fill"></i> FLASH SALE CUỐI NĂM · GIẢM ĐẾN 42%</span>
+                  <h1 class="display-6 fw-bold mb-3">Phụ kiện chuẩn thông số — Chạm ví xong đơn</h1>
+                  <p class="text-white-50 mb-4">
+                    Đối chiếu tương thích tự động theo thiết bị của bạn và thanh toán siêu tốc 1 chạm qua Google Pay / Apple Pay.
+                  </p>
+                  <div class="d-flex flex-wrap gap-2">
+                    <a href="./advisor.html" class="btn btn-accent px-4 py-2"><i class="bi bi-cpu me-1"></i>Kiểm tra tương thích máy</a>
+                    <a href="./catalog.html" class="btn btn-outline-light px-4 py-2">Khám phá tất cả</a>
+                  </div>
+                </div>
+                <div class="col-lg-5 d-none d-lg-block text-end">
+                  <div class="p-4 rounded-4 bg-white bg-opacity-10 border border-white border-opacity-10 text-start">
+                    <div class="small text-info fw-bold mb-2">⚡ TRẢI NGHIỆM THANH TOÁN 1 CHẠM</div>
+                    <div class="small text-white-50 mb-2">✓ Không nhập tay địa chỉ giao hàng</div>
+                    <div class="small text-white-50 mb-2">✓ Xác thực Face ID / Vân tay an toàn</div>
+                    <div class="small text-white-50">✓ Tokenization bảo vệ số thẻ tuyệt đối</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="carousel-item">
+            <div class="hero-slide hero-slide-2">
+              <div class="col-lg-8">
+                <span class="hero-badge mb-3"><i class="bi bi-laptop"></i> BỘ SƯU TẬP SẠC GaN CÔNG SUẤT CAO</span>
+                <h2 class="display-6 fw-bold mb-3">Sạc nhanh 65W – 100W cho MacBook, iPad & Smartphone</h2>
+                <p class="text-white-50 mb-4">
+                  So sánh trực quan công suất, số cổng, trọng lượng và công nghệ sạc giữa các mẫu củ sạc GaN thế hệ mới.
+                </p>
+                <a href="./catalog.html?cat=sac-va-cap&power=65" class="btn btn-accent px-4 py-2">Xem sạc từ 65W trở lên →</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="carousel-item">
+            <div class="hero-slide hero-slide-3">
+              <div class="col-lg-8">
+                <span class="hero-badge mb-3"><i class="bi bi-earbuds"></i> ÂM THANH ANC & LƯU TRỮ TỐC ĐỘ CAO</span>
+                <h2 class="display-6 fw-bold mb-3">Tai nghe chống ồn chủ động & SSD di động 1050MB/s</h2>
+                <p class="text-white-50 mb-4">
+                  Hoàn thiện hệ sinh thái làm việc di động với các phụ kiện đã kiểm chứng tương thích cho iPhone, Galaxy và Laptop.
+                </p>
+                <a href="./catalog.html?cat=am-thanh" class="btn btn-accent px-4 py-2">Khám phá Âm thanh & Lưu trữ →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+          <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+          <span class="carousel-control-next-icon"></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. Kệ Đang giảm giá + Đồng hồ đếm ngược kiểu Anker.vn -->
+    <section class="mb-5">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div class="d-flex flex-wrap align-items-center gap-3">
+          <h2 class="h4 section-heading mb-0">
+            <i class="bi bi-fire text-danger me-1"></i>Đang giảm giá
+          </h2>
+          <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Giảm đến 42%</span>
+          <div class="countdown-pill" data-countdown="full"></div>
+        </div>
+        <a href="./catalog.html?tag=sale" class="small fw-semibold text-decoration-none">Xem tất cả khuyến mãi <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div id="grid-sale" class="row g-3"></div>
+    </section>
+
+    <!-- 3. Kệ Sản phẩm mới -->
+    <section class="mb-5">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 section-heading mb-0">
+          <i class="bi bi-stars text-info me-1"></i>Sản phẩm mới
+        </h2>
+        <a href="./catalog.html?tag=new" class="small fw-semibold text-decoration-none">Xem tất cả <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div id="grid-new" class="row g-3"></div>
+    </section>
+
+    <!-- 4. Bộ sưu tập theo hệ sinh thái thiết bị (kiểu Anker.vn) -->
+    <section class="mb-5">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 section-heading mb-0">Bộ sưu tập theo thiết bị</h2>
+        <a href="./advisor.html" class="small fw-semibold text-decoration-none">Mở công cụ tư vấn chuyên sâu <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="row g-3">
+        <div class="col-6 col-lg-3">
+          <a href="./catalog.html?device=iphone-15-pro" class="collection-card" style="background:linear-gradient(135deg,#0f172a,#334155)">
+            <span class="badge bg-white bg-opacity-25 align-self-start">MagSafe · USB-C</span>
+            <div>
+              <div class="fw-bold fs-6">Cho hệ sinh thái Apple</div>
+              <small class="text-white-50">iPhone 15 Pro, iPad, MacBook →</small>
+            </div>
+          </a>
+        </div>
+        <div class="col-6 col-lg-3">
+          <a href="./catalog.html?device=galaxy-s24-ultra" class="collection-card" style="background:linear-gradient(135deg,#0c4a6e,#0284c7)">
+            <span class="badge bg-white bg-opacity-25 align-self-start">Super Fast 45W</span>
+            <div>
+              <div class="fw-bold fs-6">Cho thiết bị Samsung</div>
+              <small class="text-white-50">Galaxy S24 Ultra chuẩn PPS →</small>
+            </div>
+          </a>
+        </div>
+        <div class="col-6 col-lg-3">
+          <a href="./catalog.html?power=65" class="collection-card" style="background:linear-gradient(135deg,#134e4a,#0f766e)">
+            <span class="badge bg-white bg-opacity-25 align-self-start">GaN High-Power</span>
+            <div>
+              <div class="fw-bold fs-6">Sạc công suất cao</div>
+              <small class="text-white-50">Củ sạc & Hub 65W–100W →</small>
+            </div>
+          </a>
+        </div>
+        <div class="col-6 col-lg-3">
+          <a href="./catalog.html?cat=am-thanh" class="collection-card" style="background:linear-gradient(135deg,#312e81,#6366f1)">
+            <span class="badge bg-white bg-opacity-25 align-self-start">ANC · True Wireless</span>
+            <div>
+              <div class="fw-bold fs-6">Âm thanh & Di chuyển</div>
+              <small class="text-white-50">Tai nghe chống ồn & phụ kiện →</small>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Kệ Sản phẩm bán chạy / Đề cử -->
+    <section class="mb-5">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 section-heading mb-0">
+          <i class="bi bi-award-fill text-warning me-1"></i>Sản phẩm đề cử & Bán chạy
+        </h2>
+        <a href="./catalog.html?tag=bestseller" class="small fw-semibold text-decoration-none">Xem tất cả <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div id="grid-bestseller" class="row g-3"></div>
+    </section>
+
+    <!-- 6. Mua sắm theo danh mục -->
+    <section class="mb-5">
+      <h2 class="h4 section-heading mb-3">Mua sắm theo danh mục</h2>
+      <div id="home-categories" class="row g-3"></div>
+    </section>
+
+    <!-- 7. Cam kết dịch vụ TechGear Care -->
+    <section class="care-box">
+      <div class="row g-3 text-center text-md-start">
+        <div class="col-6 col-lg-3 d-flex align-items-center gap-3">
+          <i class="bi bi-truck fs-2 text-info"></i>
+          <div>
+            <div class="fw-bold small">Giao nhanh 1–3 ngày</div>
+            <div class="text-muted" style="font-size:0.76rem">Đóng gói chống sốc toàn quốc</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3 d-flex align-items-center gap-3">
+          <i class="bi bi-box-seam fs-2 text-info"></i>
+          <div>
+            <div class="fw-bold small">Đồng kiểm trước khi nhận</div>
+            <div class="text-muted" style="font-size:0.76rem">Hỗ trợ COD & đổi mới 15 ngày</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3 d-flex align-items-center gap-3">
+          <i class="bi bi-patch-check fs-2 text-info"></i>
+          <div>
+            <div class="fw-bold small">Bảo hành 1 đổi 1</div>
+            <div class="text-muted" style="font-size:0.76rem">Chính hãng 12–60 tháng điện tử</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3 d-flex align-items-center gap-3">
+          <i class="bi bi-shield-lock fs-2 text-info"></i>
+          <div>
+            <div class="fw-bold small">Thanh toán 1 chạm an toàn</div>
+            <div class="text-muted" style="font-size:0.76rem">Tokenization & sinh trắc học</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="app-footer"></footer>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="./js/home.js"></script>
 </body>
 </html>

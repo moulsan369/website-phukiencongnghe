@@ -1,19 +1,74 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-bs-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Chính sách & Bảo mật — TechGear</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+" crossorigin="anonymous">
+  <title>Chính sách & Phân tích bảo mật — TechGear Pay</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link href="./css/style.css" rel="stylesheet">
 </head>
-<body data-page="policy">
-  <div id="app-navbar"></div>
-  <main class="container py-4" id="app-main"></main>
-  <div id="app-footer"></div>
+<body>
+  <header id="app-header"></header>
+  <main class="container my-4">
+    <section class="detail-panel p-4 mb-4">
+      <h1 class="h4 section-heading mb-3">Chính sách Bán hàng & Bảo vệ dữ liệu cá nhân</h1>
+      <div class="row g-3 small">
+        <div class="col-md-6">
+          <h2 class="h6 fw-bold">1. Đổi trả & Bảo hành</h2>
+          <p>Đổi mới trong 15 ngày đầu nếu phát sinh lỗi phần cứng từ nhà sản xuất; bảo hành chính hãng 12–60 tháng theo tem điện tử.</p>
+        </div>
+        <div class="col-md-6">
+          <h2 class="h6 fw-bold">2. Giao hàng</h2>
+          <p>Giao nhanh nội thành 2–4 giờ và tiêu chuẩn toàn quốc 1–3 ngày làm việc. Hỗ trợ đồng kiểm ngoại quan trước khi nhận.</p>
+        </div>
+        <div class="col-12">
+          <h2 class="h6 fw-bold">3. Dữ liệu cá nhân</h2>
+          <p class="mb-0">Website chỉ lưu thông tin giao nhận đơn hàng cần thiết. Hệ thống không thu thập, không lưu trữ số thẻ ngân hàng (PAN), mã CVV hay dữ liệu sinh trắc học của khách hàng.</p>
+        </div>
+      </div>
+    </section>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
-  <script type="module" src="./js/app.js"></script>
+    <section id="security" class="detail-panel p-4">
+      <h2 class="h5 section-heading mb-3">Phân tích cơ chế bảo mật Tokenization & Sinh trắc học</h2>
+      <div class="table-responsive">
+        <table class="table table-bordered small align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Tiêu chí</th>
+              <th>Apple Pay</th>
+              <th>Google Pay</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>Cơ chế Tokenization</th>
+              <td>Sử dụng mã số tài khoản thiết bị (Device Account Number - DAN) lưu trong chip Secure Enclave thay cho số thẻ thật, đi kèm mã bảo mật động cho từng giao dịch.</td>
+              <td>Cấp Token thiết bị (DPAN + cryptogram <code>CRYPTOGRAM_3DS</code>) với thẻ đã thêm vào ví Android; trường hợp thẻ chỉ lưu trên tài khoản Google (<code>PAN_ONLY</code>) thì không dùng token thiết bị.</td>
+            </tr>
+            <tr>
+              <th>Phương thức xác thực</th>
+              <td>Face ID, Touch ID hoặc mật mã thiết bị trước khi ký cryptogram giao dịch.</td>
+              <td>Vân tay, nhận diện khuôn mặt hoặc khóa màn hình; với <code>PAN_ONLY</code> cổng thanh toán có thể yêu cầu xác thực bổ sung 3-D Secure (OTP).</td>
+            </tr>
+            <tr>
+              <th>Dữ liệu sinh trắc học</th>
+              <td>Xử lý cục bộ bên trong thiết bị người dùng, website thương mại điện tử không nhận được.</td>
+              <td>Xử lý cục bộ bên trong thiết bị người dùng, website thương mại điện tử không nhận được.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="alert alert-info small mb-0">
+        <strong>Lưu ý kiến trúc triển khai thực tế:</strong> Do phiên bản demo chạy tĩnh trên GitHub Pages (không có máy chủ Backend riêng), bước gửi Payment Token tới Cổng thanh toán (PSP) được mô phỏng ở phía trình duyệt và trình bày bằng sơ đồ luồng trong báo cáo. Trong hệ thống thương mại thật, Backend phải tính toán lại tổng tiền đơn hàng từ cơ sở dữ liệu và trực tiếp chuyển tiếp token mã hóa sang PSP để trừ tiền.
+      </div>
+    </section>
+  </main>
+  <footer id="app-footer"></footer>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module">
+    import { initSharedLayout } from "./js/components.js";
+    initSharedLayout();
+  </script>
 </body>
 </html>
